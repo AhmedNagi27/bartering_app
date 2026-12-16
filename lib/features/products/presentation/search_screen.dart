@@ -1,0 +1,1 @@
+// Global product search screen.

@@ -1,0 +1,1 @@
+-- Mubadel Supabase database schema, RLS policies, and grants.

@@ -1,0 +1,1 @@
+// Unread message badge state.
