@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mubadel/features/widgets/avatar.dart';
-import 'package:mubadel/features/widgets/product_card.dart';
-import 'package:mubadel/features/widgets/states.dart';
+import 'package:bartering_app/features/widgets/avatar.dart';
+import 'package:bartering_app/features/widgets/product_card.dart';
+import 'package:bartering_app/features/widgets/states.dart';
 
 import '../../../core/router/app_router.dart';
 import '../../../core/supabase/supabase_provider.dart';

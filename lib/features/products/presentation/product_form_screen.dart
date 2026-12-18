@@ -1,17 +1,18 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:bartering_app/core/theme/app_colors.dart';
+import 'package:bartering_app/core/theme/app_text.dart';
+import 'package:bartering_app/features/widgets/app_button.dart';
+import 'package:bartering_app/features/widgets/app_dropdown_field.dart';
+import 'package:bartering_app/features/widgets/app_text_field.dart';
+import 'package:bartering_app/features/widgets/page_header.dart';
+import 'package:bartering_app/features/widgets/states.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:mubadel/features/widgets/app_button.dart';
-import 'package:mubadel/features/widgets/app_dropdown_field.dart';
-import 'package:mubadel/features/widgets/app_text_field.dart';
-import 'package:mubadel/features/widgets/page_header.dart';
-import 'package:mubadel/features/widgets/states.dart';
+
 import '../../../core/router/app_router.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_text.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../profile/data/profile_repository.dart';
 import '../data/product_models.dart';
@@ -80,7 +81,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       _desc.text = p.description;
       _price.text = p.price == null
           ? ''
-          : (p.price! % 1 == 0 ? p.price!.toInt().toString() : p.price.toString());
+          : (p.price! % 1 == 0
+                ? p.price!.toInt().toString()
+                : p.price.toString());
       _categoryId = p.categoryId;
       _condition = p.condition;
       _listing = p.listingType;
@@ -114,14 +117,18 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.photo_camera_outlined,
-                  color: AppColors.forestGreen),
+              leading: const Icon(
+                Icons.photo_camera_outlined,
+                color: AppColors.forestGreen,
+              ),
               title: Text(l.camera, style: AppText.body),
               onTap: () => Navigator.pop(ctx, ImageSource.camera),
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library_outlined,
-                  color: AppColors.forestGreen),
+              leading: const Icon(
+                Icons.photo_library_outlined,
+                color: AppColors.forestGreen,
+              ),
               title: Text(l.gallery, style: AppText.body),
               onTap: () => Navigator.pop(ctx, ImageSource.gallery),
             ),
@@ -206,18 +213,21 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
         _snack(l.productSaved);
         context.pop();
       } else {
-        final city = ref.read(myProfileProvider).valueOrNull?.base.city ??
+        final city =
+            ref.read(myProfileProvider).valueOrNull?.base.city ??
             (await ref.read(myProfileProvider.future)).base.city;
-        final id = await repo.create(ProductInput(
-          title: _title.text,
-          description: _desc.text,
-          categoryId: _categoryId!,
-          condition: _condition!,
-          listingType: _listing,
-          price: price,
-          images: ordered,
-          city: city,
-        ));
+        final id = await repo.create(
+          ProductInput(
+            title: _title.text,
+            description: _desc.text,
+            categoryId: _categoryId!,
+            condition: _condition!,
+            listingType: _listing,
+            price: price,
+            images: ordered,
+            city: city,
+          ),
+        );
         ref.invalidate(feedProvider);
         ref.invalidate(ownerProductsProvider);
         if (!mounted) return;
@@ -249,7 +259,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final lang = context.lang;
-    final cats = ref.watch(categoriesProvider).valueOrNull ?? const <Category>[];
+    final cats =
+        ref.watch(categoriesProvider).valueOrNull ?? const <Category>[];
 
     return Form(
       key: _form,
@@ -263,7 +274,11 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
           Expanded(
             child: ListView(
               padding: const EdgeInsetsDirectional.fromSTEB(
-                  AppRadius.screenPadding, 4, AppRadius.screenPadding, 24),
+                AppRadius.screenPadding,
+                4,
+                AppRadius.screenPadding,
+                24,
+              ),
               children: [
                 Text(l.productImages, style: AppText.sectionTitle),
                 const SizedBox(height: 12),
@@ -274,7 +289,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: _AddImageTile(
-                            label: l.addImages, onTap: _pickImages),
+                          label: l.addImages,
+                          onTap: _pickImages,
+                        ),
                       ),
                     ],
                   ),
@@ -299,9 +316,12 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                 if (_showImageError)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
-                    child: Text(l.errImagesRequired,
-                        style: AppText.captionMuted
-                            .copyWith(color: AppColors.error)),
+                    child: Text(
+                      l.errImagesRequired,
+                      style: AppText.captionMuted.copyWith(
+                        color: AppColors.error,
+                      ),
+                    ),
                   ),
                 const SizedBox(height: 22),
                 Text(l.productData, style: AppText.sectionTitle),
@@ -312,9 +332,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   hint: l.productNameHint,
                   controller: _title,
                   textInputAction: TextInputAction.next,
-                  validator: (v) => v != null && v.trim().length >= 3
-                      ? null
-                      : l.errNameShort,
+                  validator: (v) =>
+                      v != null && v.trim().length >= 3 ? null : l.errNameShort,
                 ),
                 const SizedBox(height: 14),
                 AppTextField(
@@ -335,15 +354,18 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   items: [
                     for (final c in cats)
                       DropdownMenuItem(
-                          value: c.id,
-                          child: Text('${c.icon}  ${c.name(lang)}')),
+                        value: c.id,
+                        child: Text('${c.icon}  ${c.name(lang)}'),
+                      ),
                   ],
                   onChanged: (v) => setState(() => _categoryId = v),
                   validator: (v) => v == null ? l.errCategoryRequired : null,
                 ),
                 const SizedBox(height: 14),
-                Text(l.productCondition,
-                    style: AppText.captionMuted.copyWith(fontSize: 13)),
+                Text(
+                  l.productCondition,
+                  style: AppText.captionMuted.copyWith(fontSize: 13),
+                ),
                 const SizedBox(height: 8),
                 Wrap(
                   alignment: WrapAlignment.center,
@@ -377,8 +399,11 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                       child: _ListingCard(
                         selected: _listing == ListingType.swap,
                         label: l.listingSwapShort,
-                        icon: const Icon(Icons.swap_horiz_rounded,
-                            color: AppColors.forestGreen, size: 28),
+                        icon: const Icon(
+                          Icons.swap_horiz_rounded,
+                          color: AppColors.forestGreen,
+                          size: 28,
+                        ),
                         onTap: () =>
                             setState(() => _listing = ListingType.swap),
                       ),
@@ -388,9 +413,13 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                       child: _ListingCard(
                         selected: _listing == ListingType.sale,
                         label: l.listingSaleShort,
-                        icon: Text(l.currencyEgp,
-                            style: AppText.cardTitle.copyWith(
-                                color: AppColors.forestGreen, fontSize: 18)),
+                        icon: Text(
+                          l.currencyEgp,
+                          style: AppText.cardTitle.copyWith(
+                            color: AppColors.forestGreen,
+                            fontSize: 18,
+                          ),
+                        ),
                         onTap: () =>
                             setState(() => _listing = ListingType.sale),
                       ),
@@ -404,8 +433,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                     label: l.priceLabel,
                     hint: l.priceHint,
                     controller: _price,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                     ],
@@ -437,25 +467,32 @@ class _TipTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        constraints: const BoxConstraints(minHeight: 150),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.softMint,
-          borderRadius: BorderRadius.circular(AppRadius.card + 4),
+    constraints: const BoxConstraints(minHeight: 150),
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: AppColors.softMint,
+      borderRadius: BorderRadius.circular(AppRadius.card + 4),
+    ),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(
+          Icons.auto_awesome_rounded,
+          color: AppColors.forestGreen,
+          size: 32,
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.auto_awesome_rounded,
-                color: AppColors.forestGreen, size: 32),
-            const SizedBox(height: 10),
-            Text(text,
-                textAlign: TextAlign.center,
-                style: AppText.caption.copyWith(
-                    color: AppColors.deepPine, fontWeight: FontWeight.w500)),
-          ],
+        const SizedBox(height: 10),
+        Text(
+          text,
+          textAlign: TextAlign.center,
+          style: AppText.caption.copyWith(
+            color: AppColors.deepPine,
+            fontWeight: FontWeight.w500,
+          ),
         ),
-      );
+      ],
+    ),
+  );
 }
 
 class _AddImageTile extends StatelessWidget {
@@ -465,27 +502,27 @@ class _AddImageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkWell(
-        onTap: onTap,
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(AppRadius.card + 4),
+    child: Container(
+      constraints: const BoxConstraints(minHeight: 150),
+      decoration: BoxDecoration(
+        color: Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.card + 4),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 150),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(AppRadius.card + 4),
-            border: Border.all(color: AppColors.border),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.add_rounded, color: AppColors.forestGreen, size: 40),
+          Text(
+            label,
+            style: AppText.cardTitle.copyWith(color: AppColors.forestGreen),
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.add_rounded,
-                  color: AppColors.forestGreen, size: 40),
-              Text(label,
-                  style: AppText.cardTitle
-                      .copyWith(color: AppColors.forestGreen)),
-            ],
-          ),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 }
 
 class _Thumb extends StatelessWidget {
@@ -505,15 +542,19 @@ class _Thumb extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = image.file != null
         ? Image.file(File(image.file!.path), fit: BoxFit.cover)
-        : Image.network(image.url!, fit: BoxFit.cover, errorBuilder: (context, error, stackTrace) => const ColoredBox(color: Color(0xFFF0F5F2)));
+        : Image.network(
+            image.url!,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) =>
+                const ColoredBox(color: Color(0xFFF0F5F2)),
+          );
     return SizedBox(
       width: 88,
       height: 88,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          ClipRRect(
-              borderRadius: BorderRadius.circular(14), child: provider),
+          ClipRRect(borderRadius: BorderRadius.circular(14), child: provider),
           PositionedDirectional(
             top: 4,
             end: 4,
@@ -523,7 +564,9 @@ class _Thumb extends StatelessWidget {
                 width: 24,
                 height: 24,
                 decoration: const BoxDecoration(
-                    color: Colors.black54, shape: BoxShape.circle),
+                  color: Colors.black54,
+                  shape: BoxShape.circle,
+                ),
                 child: const Icon(Icons.close, size: 16, color: Colors.white),
               ),
             ),
@@ -533,15 +576,18 @@ class _Thumb extends StatelessWidget {
               bottom: 4,
               start: 4,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: AppColors.forestGreen,
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
-                child: Text(coverLabel,
-                    style: AppText.caption
-                        .copyWith(color: Colors.white, fontSize: 10)),
+                child: Text(
+                  coverLabel,
+                  style: AppText.caption.copyWith(
+                    color: Colors.white,
+                    fontSize: 10,
+                  ),
+                ),
               ),
             ),
         ],
@@ -551,29 +597,36 @@ class _Thumb extends StatelessWidget {
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip(
-      {required this.label, required this.selected, required this.onTap});
+  const _Chip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.softMint : Colors.white,
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            border: Border.all(
-                color: selected ? AppColors.softMint : AppColors.border),
-          ),
-          child: Text(label,
-              style: AppText.body.copyWith(
-                  color: selected ? AppColors.forestGreen : AppColors.ink,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w400)),
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+      decoration: BoxDecoration(
+        color: selected ? AppColors.softMint : Colors.white,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        border: Border.all(
+          color: selected ? AppColors.softMint : AppColors.border,
         ),
-      );
+      ),
+      child: Text(
+        label,
+        style: AppText.body.copyWith(
+          color: selected ? AppColors.forestGreen : AppColors.ink,
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+        ),
+      ),
+    ),
+  );
 }
 
 class _ListingCard extends StatelessWidget {
@@ -591,31 +644,34 @@ class _ListingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          height: 90,
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.softMint : Colors.white,
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            border: Border.all(
-                color: selected ? AppColors.forestGreen : AppColors.border,
-                width: selected ? 1.5 : 1),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SizedBox(height: 30, child: Center(child: icon)),
-              const SizedBox(height: 6),
-              Text(label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.caption.copyWith(
-                      color: selected ? AppColors.forestGreen : AppColors.ink,
-                      fontWeight:
-                          selected ? FontWeight.w700 : FontWeight.w500)),
-            ],
-          ),
+    onTap: onTap,
+    child: Container(
+      height: 90,
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      decoration: BoxDecoration(
+        color: selected ? AppColors.softMint : Colors.white,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(
+          color: selected ? AppColors.forestGreen : AppColors.border,
+          width: selected ? 1.5 : 1,
         ),
-      );
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          SizedBox(height: 30, child: Center(child: icon)),
+          const SizedBox(height: 6),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppText.caption.copyWith(
+              color: selected ? AppColors.forestGreen : AppColors.ink,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

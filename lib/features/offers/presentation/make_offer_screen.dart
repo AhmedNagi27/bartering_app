@@ -1,17 +1,17 @@
-import 'package:flutter/material.dart';
+import 'package:bartering_app/core/theme/app_colors.dart';
+import 'package:bartering_app/core/theme/app_text.dart';
+import 'package:bartering_app/features/widgets/app_button.dart';
+import 'package:bartering_app/features/widgets/app_text_field.dart';
+import 'package:bartering_app/features/widgets/page_header.dart';
+import 'package:bartering_app/features/widgets/product_card.dart';
+import 'package:bartering_app/features/widgets/states.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mubadel/features/widgets/app_button.dart';
-import 'package:mubadel/features/widgets/app_text_field.dart';
-import 'package:mubadel/features/widgets/page_header.dart';
-import 'package:mubadel/features/widgets/product_card.dart';
-import 'package:mubadel/features/widgets/states.dart';
 
 import '../../../core/constants/governorates.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/supabase/supabase_provider.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_text.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../products/data/product_models.dart';
@@ -47,7 +47,9 @@ class _MakeOfferScreenState extends ConsumerState<MakeOfferScreen> {
     }
     setState(() => _sending = true);
     try {
-      await ref.read(offerRepositoryProvider).sendSwapOffer(
+      await ref
+          .read(offerRepositoryProvider)
+          .sendSwapOffer(
             product: target,
             offeredProductId: _selected!,
             cash: num.tryParse(_cash.text.trim()) ?? 0,
@@ -69,7 +71,6 @@ class _MakeOfferScreenState extends ConsumerState<MakeOfferScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final lang = context.lang;
     final uid = ref.watch(currentUserIdProvider);
     final target = ref.watch(productProvider(widget.productId));
     final mine = uid == null
@@ -88,20 +89,28 @@ class _MakeOfferScreenState extends ConsumerState<MakeOfferScreen> {
             Expanded(
               child: AsyncView(
                 value: target,
-                onRetry: () => ref.invalidate(productProvider(widget.productId)),
+                onRetry: () =>
+                    ref.invalidate(productProvider(widget.productId)),
                 data: (p) => ListView(
                   padding: const EdgeInsetsDirectional.fromSTEB(
-                      AppRadius.screenPadding, 4, AppRadius.screenPadding, 24),
+                    AppRadius.screenPadding,
+                    4,
+                    AppRadius.screenPadding,
+                    24,
+                  ),
                   children: [
                     _TargetCard(product: p),
                     const SizedBox(height: 24),
-                    Text(l.chooseYourProduct,
-                        style: AppText.sectionTitle.copyWith(fontSize: 20)),
+                    Text(
+                      l.chooseYourProduct,
+                      style: AppText.sectionTitle.copyWith(fontSize: 20),
+                    ),
                     const SizedBox(height: 12),
                     mine.when(
                       loading: () => const LoadingState(),
                       error: (_, _) => ErrorState(
-                          onRetry: () => ref.invalidate(ownerProductsProvider)),
+                        onRetry: () => ref.invalidate(ownerProductsProvider),
+                      ),
                       data: (list) => list.isEmpty
                           ? EmptyState(
                               title: l.noProductsToOffer,
@@ -128,8 +137,9 @@ class _MakeOfferScreenState extends ConsumerState<MakeOfferScreen> {
                       label: l.cashDiff,
                       hint: l.cashDiffHint,
                       controller: _cash,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       inputFormatters: [
                         FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                       ],
@@ -143,7 +153,7 @@ class _MakeOfferScreenState extends ConsumerState<MakeOfferScreen> {
                       loading: _sending,
                       height: 56,
                     ),
-                    SizedBox(height: lang == 'ar' ? 0 : 0),
+                    SizedBox(height: 0),
                   ],
                 ),
               ),
@@ -168,8 +178,8 @@ class _TargetCard extends StatelessWidget {
     final by = p.owner == null
         ? ''
         : city.isEmpty
-            ? l.byOwnerNoCity(p.owner!.fullName)
-            : l.byOwner(p.owner!.fullName, city);
+        ? l.byOwnerNoCity(p.owner!.fullName)
+        : l.byOwner(p.owner!.fullName, city);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -183,21 +193,27 @@ class _TargetCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l.requestedProduct,
-                    style: AppText.bodyMuted.copyWith(fontSize: 14)),
+                Text(
+                  l.requestedProduct,
+                  style: AppText.bodyMuted.copyWith(fontSize: 14),
+                ),
                 const SizedBox(height: 4),
-                Text(p.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.sectionTitle.copyWith(fontSize: 20)),
+                Text(
+                  p.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.sectionTitle.copyWith(fontSize: 20),
+                ),
                 const SizedBox(height: 4),
                 if (p.price != null)
                   Text(Fmt.price(p.price!, lang), style: AppText.price),
                 const SizedBox(height: 8),
-                Text(by,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.captionMuted),
+                Text(
+                  by,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.captionMuted,
+                ),
               ],
             ),
           ),
@@ -210,8 +226,11 @@ class _TargetCard extends StatelessWidget {
 }
 
 class _MyProductTile extends StatelessWidget {
-  const _MyProductTile(
-      {required this.product, required this.selected, required this.onTap});
+  const _MyProductTile({
+    required this.product,
+    required this.selected,
+    required this.onTap,
+  });
   final Product product;
   final bool selected;
   final VoidCallback onTap;
@@ -231,8 +250,9 @@ class _MyProductTile extends StatelessWidget {
             color: selected ? AppColors.softMint : Colors.white,
             borderRadius: BorderRadius.circular(AppRadius.card),
             border: Border.all(
-                color: selected ? AppColors.forestGreen : AppColors.border,
-                width: selected ? 1.5 : 1),
+              color: selected ? AppColors.forestGreen : AppColors.border,
+              width: selected ? 1.5 : 1,
+            ),
           ),
           child: Row(
             children: [
@@ -240,29 +260,37 @@ class _MyProductTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(p.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.sectionTitle),
+                    Text(
+                      p.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.sectionTitle,
+                    ),
                     const SizedBox(height: 2),
                     Text(
-                        p.price == null
-                            ? l.priceSwap
-                            : Fmt.price(p.price!, context.lang),
-                        style: AppText.price.copyWith(fontSize: 16)),
+                      p.price == null
+                          ? l.priceSwap
+                          : Fmt.price(p.price!, context.lang),
+                      style: AppText.price.copyWith(fontSize: 16),
+                    ),
                     const SizedBox(height: 4),
-                    Text(l.condition(p.condition),
-                        style: AppText.captionMuted),
+                    Text(l.condition(p.condition), style: AppText.captionMuted),
                   ],
                 ),
               ),
               if (selected) ...[
                 const SizedBox(width: 8),
-                const Icon(Icons.check_circle,
-                    color: AppColors.forestGreen, size: 32),
+                const Icon(
+                  Icons.check_circle,
+                  color: AppColors.forestGreen,
+                  size: 32,
+                ),
               ],
               const SizedBox(width: 12),
-              SizedBox(width: 84, child: ProductImage(url: p.cover, radius: 14)),
+              SizedBox(
+                width: 84,
+                child: ProductImage(url: p.cover, radius: 14),
+              ),
             ],
           ),
         ),

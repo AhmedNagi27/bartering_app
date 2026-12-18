@@ -1,17 +1,18 @@
-import 'package:flutter/material.dart';
+import 'package:bartering_app/core/theme/app_colors.dart';
+import 'package:bartering_app/features/widgets/app_button.dart';
+import 'package:bartering_app/features/widgets/app_dropdown_field.dart';
+import 'package:bartering_app/features/widgets/app_text_field.dart';
+import 'package:bartering_app/features/widgets/avatar.dart';
+import 'package:bartering_app/features/widgets/page_header.dart';
+import 'package:bartering_app/features/widgets/states.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:mubadel/features/widgets/app_button.dart';
-import 'package:mubadel/features/widgets/app_dropdown_field.dart';
-import 'package:mubadel/features/widgets/app_text_field.dart';
-import 'package:mubadel/features/widgets/avatar.dart';
-import 'package:mubadel/features/widgets/page_header.dart';
-import 'package:mubadel/features/widgets/states.dart';
+
 import '../../../core/router/app_router.dart';
 import '../../../core/constants/governorates.dart';
 import '../../../core/supabase/supabase_provider.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../auth/data/validators.dart';
@@ -60,8 +61,9 @@ class _FormState extends ConsumerState<_Form> {
   final _form = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.profile.base.fullName);
   late final _phone = TextEditingController(text: widget.profile.phone ?? '');
-  late final _address =
-      TextEditingController(text: widget.profile.address ?? '');
+  late final _address = TextEditingController(
+    text: widget.profile.address ?? '',
+  );
   late String? _city = governorates.any((g) => g.ar == widget.profile.base.city)
       ? widget.profile.base.city
       : null;
@@ -100,7 +102,9 @@ class _FormState extends ConsumerState<_Form> {
     if (!_form.currentState!.validate()) return;
     setState(() => _saving = true);
     try {
-      await ref.read(profileRepositoryProvider).updateMine(
+      await ref
+          .read(profileRepositoryProvider)
+          .updateMine(
             fullName: _name.text,
             phone: _phone.text,
             city: _city!,
@@ -129,7 +133,11 @@ class _FormState extends ConsumerState<_Form> {
       key: _form,
       child: ListView(
         padding: const EdgeInsetsDirectional.fromSTEB(
-            AppRadius.screenPadding, 16, AppRadius.screenPadding, 24),
+          AppRadius.screenPadding,
+          16,
+          AppRadius.screenPadding,
+          24,
+        ),
         children: [
           Center(
             child: Column(
@@ -144,9 +152,10 @@ class _FormState extends ConsumerState<_Form> {
                 TextButton.icon(
                   onPressed: _uploading ? null : _pickAvatar,
                   icon: const Icon(Icons.photo_camera_outlined, size: 18),
-                  label: Text(l.changePhoto,
-                      style: AppText.label
-                          .copyWith(color: AppColors.forestGreen)),
+                  label: Text(
+                    l.changePhoto,
+                    style: AppText.label.copyWith(color: AppColors.forestGreen),
+                  ),
                 ),
               ],
             ),

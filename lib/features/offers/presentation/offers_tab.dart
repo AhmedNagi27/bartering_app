@@ -1,21 +1,21 @@
-import 'package:flutter/material.dart';
+import 'package:bartering_app/core/theme/app_colors.dart';
+import 'package:bartering_app/core/theme/app_text.dart';
+import 'package:bartering_app/features/widgets/app_button.dart';
+import 'package:bartering_app/features/widgets/avatar.dart';
+import 'package:bartering_app/features/widgets/product_card.dart';
+import 'package:bartering_app/features/widgets/states.dart';
+import 'package:bartering_app/features/widgets/status_badge.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mubadel/features/widgets/app_button.dart';
-import 'package:mubadel/features/widgets/avatar.dart';
-import 'package:mubadel/features/widgets/product_card.dart';
-import 'package:mubadel/features/widgets/states.dart';
-import 'package:mubadel/features/widgets/status_badge.dart';
 
 import '../../../core/router/app_router.dart';
 import '../../../core/supabase/supabase_provider.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_text.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/constants/app_strings.dart';
-import '../../products/data/product_providers.dart';
 import '../data/offer_models.dart';
 import '../data/offer_providers.dart';
 import '../data/offer_repository.dart';
+import '../../products/data/product_providers.dart';
 
 /// "العروض" tab: incoming | outgoing.
 class OffersTab extends ConsumerStatefulWidget {
@@ -31,25 +31,33 @@ class _OffersTabState extends ConsumerState<OffersTab> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final provider = _incoming ? incomingOffersProvider : outgoingOffersProvider;
+    final provider = _incoming
+        ? incomingOffersProvider
+        : outgoingOffersProvider;
     final async = ref.watch(provider);
 
     return Column(
       children: [
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(
-              AppRadius.screenPadding, 4, AppRadius.screenPadding, 8),
+            AppRadius.screenPadding,
+            4,
+            AppRadius.screenPadding,
+            8,
+          ),
           child: Row(
             children: [
               _SubTab(
-                  label: l.offersIncoming,
-                  selected: _incoming,
-                  onTap: () => setState(() => _incoming = true)),
+                label: l.offersIncoming,
+                selected: _incoming,
+                onTap: () => setState(() => _incoming = true),
+              ),
               const SizedBox(width: 10),
               _SubTab(
-                  label: l.offersOutgoing,
-                  selected: !_incoming,
-                  onTap: () => setState(() => _incoming = false)),
+                label: l.offersOutgoing,
+                selected: !_incoming,
+                onTap: () => setState(() => _incoming = false),
+              ),
             ],
           ),
         ),
@@ -59,22 +67,28 @@ class _OffersTabState extends ConsumerState<OffersTab> {
             onRefresh: () async => ref.refresh(provider.future),
             child: async.when(
               loading: () => const LoadingState(),
-              error: (_, _) => ListView(children: [
-                ErrorState(onRetry: () => ref.invalidate(provider)),
-              ]),
+              error: (_, _) => ListView(
+                children: [ErrorState(onRetry: () => ref.invalidate(provider))],
+              ),
               data: (offers) => offers.isEmpty
-                  ? ListView(children: [
-                      const SizedBox(height: 60),
-                      EmptyState(
-                        title: _incoming
-                            ? l.noIncomingOffers
-                            : l.noOutgoingOffers,
-                        icon: Icons.swap_horiz_rounded,
-                      ),
-                    ])
+                  ? ListView(
+                      children: [
+                        const SizedBox(height: 60),
+                        EmptyState(
+                          title: _incoming
+                              ? l.noIncomingOffers
+                              : l.noOutgoingOffers,
+                          icon: Icons.swap_horiz_rounded,
+                        ),
+                      ],
+                    )
                   : ListView.separated(
                       padding: const EdgeInsetsDirectional.fromSTEB(
-                          AppRadius.screenPadding, 4, AppRadius.screenPadding, 24),
+                        AppRadius.screenPadding,
+                        4,
+                        AppRadius.screenPadding,
+                        24,
+                      ),
                       itemCount: offers.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 12),
                       itemBuilder: (_, i) =>
@@ -89,39 +103,45 @@ class _OffersTabState extends ConsumerState<OffersTab> {
 }
 
 class _SubTab extends StatelessWidget {
-  const _SubTab(
-      {required this.label, required this.selected, required this.onTap});
+  const _SubTab({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.softMint : Colors.white,
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            border: Border.all(
-                color: selected ? AppColors.softMint : AppColors.border),
-          ),
-          child: Text(label,
-              style: AppText.label.copyWith(
-                  color: selected ? AppColors.forestGreen : AppColors.textMuted,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600)),
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
+      decoration: BoxDecoration(
+        color: selected ? AppColors.softMint : Colors.white,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        border: Border.all(
+          color: selected ? AppColors.softMint : AppColors.border,
         ),
-      );
+      ),
+      child: Text(
+        label,
+        style: AppText.label.copyWith(
+          color: selected ? AppColors.forestGreen : AppColors.textMuted,
+          fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+        ),
+      ),
+    ),
+  );
 }
 
 ({Color bg, Color fg}) offerStatusColors(OfferStatus s) => switch (s) {
-      OfferStatus.pending => (bg: AppColors.warmPeach, fg: AppColors.peachText),
-      OfferStatus.accepted => (bg: AppColors.citrus, fg: AppColors.deepPine),
-      OfferStatus.completed => (bg: AppColors.softMint, fg: AppColors.forestGreen),
-      OfferStatus.rejected ||
-      OfferStatus.cancelled =>
-        (bg: const Color(0xFFFBE4E4), fg: AppColors.error),
-    };
+  OfferStatus.pending => (bg: AppColors.warmPeach, fg: AppColors.peachText),
+  OfferStatus.accepted => (bg: AppColors.citrus, fg: AppColors.deepPine),
+  OfferStatus.completed => (bg: AppColors.softMint, fg: AppColors.forestGreen),
+  OfferStatus.rejected ||
+  OfferStatus.cancelled => (bg: const Color(0xFFFBE4E4), fg: AppColors.error),
+};
 
 String offerStatusLabel(BuildContext context, OfferStatus s) {
   final l = context.l10n;
@@ -148,8 +168,10 @@ class _OfferCardState extends ConsumerState<OfferCard> {
 
   Offer get o => widget.offer;
 
-  Future<void> _run(Future<void> Function(OfferRepository r) action,
-      String successMsg) async {
+  Future<void> _run(
+    Future<void> Function(OfferRepository r) action,
+    String successMsg,
+  ) async {
     setState(() => _busy = true);
     try {
       await action(ref.read(offerRepositoryProvider));
@@ -192,7 +214,9 @@ class _OfferCardState extends ConsumerState<OfferCard> {
   Future<void> _openChat() async {
     setState(() => _busy = true);
     try {
-      final id = await ref.read(offerRepositoryProvider).conversationIdForOffer(o.id);
+      final id = await ref
+          .read(offerRepositoryProvider)
+          .conversationIdForOffer(o.id);
       if (id != null && mounted) context.push(AppRoutes.chat(id));
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -209,39 +233,47 @@ class _OfferCardState extends ConsumerState<OfferCard> {
 
     Widget actions = const SizedBox.shrink();
     if (o.status == OfferStatus.pending && widget.incoming) {
-      actions = Row(children: [
-        Expanded(
+      actions = Row(
+        children: [
+          Expanded(
             child: AppButton(
-                label: l.accept,
-                height: 44,
-                onPressed: _busy ? null : _accept,
-                loading: _busy)),
-        const SizedBox(width: 10),
-        Expanded(
+              label: l.accept,
+              height: 44,
+              onPressed: _busy ? null : _accept,
+              loading: _busy,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
             child: AppButton(
-                label: l.reject,
-                height: 44,
-                variant: AppButtonVariant.danger,
-                onPressed: _busy
-                    ? null
-                    : () => _run((r) => r.reject(o.id), l.offerRejected))),
-      ]);
+              label: l.reject,
+              height: 44,
+              variant: AppButtonVariant.danger,
+              onPressed: _busy
+                  ? null
+                  : () => _run((r) => r.reject(o.id), l.offerRejected),
+            ),
+          ),
+        ],
+      );
     } else if (o.status == OfferStatus.pending) {
       actions = AppButton(
-          label: l.cancelOffer,
-          height: 44,
-          variant: AppButtonVariant.danger,
-          onPressed: _busy
-              ? null
-              : () => _run((r) => r.cancel(o.id), l.offerCancelled));
+        label: l.cancelOffer,
+        height: 44,
+        variant: AppButtonVariant.danger,
+        onPressed: _busy
+            ? null
+            : () => _run((r) => r.cancel(o.id), l.offerCancelled),
+      );
     } else if (o.status == OfferStatus.accepted ||
         o.status == OfferStatus.completed) {
       actions = AppButton(
-          label: l.openChat,
-          height: 44,
-          variant: AppButtonVariant.mint,
-          icon: Icons.chat_bubble_outline_rounded,
-          onPressed: _busy ? null : _openChat);
+        label: l.openChat,
+        height: 44,
+        variant: AppButtonVariant.mint,
+        icon: Icons.chat_bubble_outline_rounded,
+        onPressed: _busy ? null : _openChat,
+      );
     }
 
     return Container(
@@ -258,12 +290,16 @@ class _OfferCardState extends ConsumerState<OfferCard> {
             children: [
               Expanded(
                 child: _MiniProduct(
-                    title: o.product?.title ?? '', url: o.product?.cover),
+                  title: o.product?.title ?? '',
+                  url: o.product?.cover,
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Icon(
-                  o.isSwap ? Icons.swap_horiz_rounded : Icons.arrow_forward_rounded,
+                  o.isSwap
+                      ? Icons.swap_horiz_rounded
+                      : Icons.arrow_forward_rounded,
                   color: AppColors.forestGreen,
                   size: 28,
                 ),
@@ -271,10 +307,13 @@ class _OfferCardState extends ConsumerState<OfferCard> {
               Expanded(
                 child: o.isSwap
                     ? _MiniProduct(
-                        title: o.offered?.title ?? '', url: o.offered?.cover)
+                        title: o.offered?.title ?? '',
+                        url: o.offered?.cover,
+                      )
                     : _BuyBox(
                         label: l.offerBuyLabel,
-                        price: Fmt.price(o.cashAmount, lang)),
+                        price: Fmt.price(o.cashAmount, lang),
+                      ),
               ),
             ],
           ),
@@ -285,23 +324,28 @@ class _OfferCardState extends ConsumerState<OfferCard> {
                 Avatar(name: peer.fullName, url: peer.avatarUrl, size: 30),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(l.offerWith(peer.fullName),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.label),
+                  child: Text(
+                    l.offerWith(peer.fullName),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.label,
+                  ),
                 ),
               ] else
                 const Spacer(),
               StatusBadge(
-                  label: offerStatusLabel(context, o.status),
-                  background: colors.bg,
-                  foreground: colors.fg),
+                label: offerStatusLabel(context, o.status),
+                background: colors.bg,
+                foreground: colors.fg,
+              ),
             ],
           ),
           if (o.isSwap && o.cashAmount > 0) ...[
             const SizedBox(height: 8),
-            Text(l.offerCash(Fmt.price(o.cashAmount, lang)),
-                style: AppText.caption.copyWith(color: AppColors.forestGreen)),
+            Text(
+              l.offerCash(Fmt.price(o.cashAmount, lang)),
+              style: AppText.caption.copyWith(color: AppColors.forestGreen),
+            ),
           ],
           const SizedBox(height: 4),
           Text(Fmt.date(o.createdAt, lang), style: AppText.captionMuted),
@@ -323,16 +367,18 @@ class _MiniProduct extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        children: [
-          SizedBox(width: 72, child: ProductImage(url: url, radius: 14)),
-          const SizedBox(height: 6),
-          Text(title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: AppText.caption),
-        ],
-      );
+    children: [
+      SizedBox(width: 72, child: ProductImage(url: url, radius: 14)),
+      const SizedBox(height: 6),
+      Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textAlign: TextAlign.center,
+        style: AppText.caption,
+      ),
+    ],
+  );
 }
 
 class _BuyBox extends StatelessWidget {
@@ -342,23 +388,27 @@ class _BuyBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        children: [
-          Container(
-            width: 72,
-            height: 72,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.softMint,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Text(label,
-                style: AppText.cardTitle.copyWith(color: AppColors.forestGreen)),
-          ),
-          const SizedBox(height: 6),
-          Text(price,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppText.caption.copyWith(color: AppColors.forestGreen)),
-        ],
-      );
+    children: [
+      Container(
+        width: 72,
+        height: 72,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColors.softMint,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Text(
+          label,
+          style: AppText.cardTitle.copyWith(color: AppColors.forestGreen),
+        ),
+      ),
+      const SizedBox(height: 6),
+      Text(
+        price,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppText.caption.copyWith(color: AppColors.forestGreen),
+      ),
+    ],
+  );
 }

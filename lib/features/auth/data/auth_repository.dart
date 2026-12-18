@@ -1,9 +1,9 @@
 // Authentication repository.
 import 'dart:io';
 
+import 'package:bartering_app/core/locale/locale_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mubadel/core/locale/locale_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 

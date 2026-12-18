@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mubadel/features/widgets/product_card.dart';
+import 'package:bartering_app/features/widgets/product_card.dart';
+
+import '../../../core/constants/app_strings.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/supabase/supabase_provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -15,11 +17,12 @@ class ProductSliverGrid extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final favs = ref.watch(favoriteIdsProvider);
+    final favs = ref.watch(favoriteIdsProvider).valueOrNull ?? const <String>{};
     final uid = ref.watch(currentUserIdProvider);
     return SliverPadding(
       padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: AppRadius.screenPadding),
+        horizontal: AppRadius.screenPadding,
+      ),
       sliver: SliverLayoutBuilder(
         builder: (context, c) {
           const gap = 12.0;
@@ -33,21 +36,34 @@ class ProductSliverGrid extends ConsumerWidget {
               crossAxisSpacing: gap,
               mainAxisExtent: extent,
             ),
-            delegate: SliverChildBuilderDelegate(
-              (context, i) {
-                final p = products[i];
-                return ProductCard(
-                  product: p,
-                  isFavorite: favs.contains(p.id),
-                  onFavorite: p.ownerId == uid
-                      ? null
-                      : () =>
-                          ref.read(favoriteIdsProvider.notifier).toggle(p.id),
-                  onTap: () => context.push(AppRoutes.product(p.id)),
-                );
-              },
-              childCount: products.length,
-            ),
+            delegate: SliverChildBuilderDelegate((context, i) {
+              final p = products[i];
+              return ProductCard(
+                product: p,
+                isFavorite: favs.contains(p.id),
+                onFavorite: uid == null || p.ownerId == uid
+                    ? null
+                    : () async {
+                        try {
+                          await ref
+                              .read(favoriteIdsProvider.notifier)
+                              .toggle(p.id);
+                        } catch (error, stackTrace) {
+                          debugPrint(
+                            'Unable to update favorite: $error\n$stackTrace',
+                          );
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(context.l10n.errorGeneric),
+                              ),
+                            );
+                          }
+                        }
+                      },
+                onTap: () => context.push(AppRoutes.product(p.id)),
+              );
+            }, childCount: products.length),
           );
         },
       ),
@@ -62,7 +78,8 @@ class EndlessScroll extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => NotificationListener<ScrollNotification>(
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollNotification>(
         onNotification: (n) {
           if (n.metrics.pixels >= n.metrics.maxScrollExtent - 400) onEnd();
           return false;

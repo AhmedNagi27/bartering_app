@@ -1,12 +1,12 @@
 // Sign-in screen.
-import 'package:flutter/material.dart';
+import 'package:bartering_app/core/theme/app_colors.dart';
+import 'package:bartering_app/core/theme/app_text.dart';
+import 'package:bartering_app/features/widgets/app_button.dart';
+import 'package:bartering_app/features/widgets/app_text_field.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mubadel/features/widgets/app_button.dart';
-import 'package:mubadel/features/widgets/app_text_field.dart';
 
 import '../../../core/router/app_router.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_text.dart';
 import '../../../core/constants/app_strings.dart';
 import '../data/auth_repository.dart';
 import '../data/validators.dart';
@@ -39,8 +39,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!_form.currentState!.validate()) return;
     setState(() => _loading = true);
     try {
-      await ref.read(authRepositoryProvider).signIn(
-          email: _email.text, password: _password.text, remember: _remember);
+      await ref
+          .read(authRepositoryProvider)
+          .signIn(
+            email: _email.text,
+            password: _password.text,
+            remember: _remember,
+          );
       if (mounted) context.go(AppRoutes.home);
     } on AuthFailure catch (e) {
       if (mounted) setState(() => _error = e.message(context.l10n));
@@ -87,9 +92,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 alignment: AlignmentDirectional.centerStart,
                 child: Padding(
                   padding: const EdgeInsetsDirectional.only(top: 8, start: 2),
-                  child: Text(_error!,
-                      style: AppText.captionMuted
-                          .copyWith(color: AppColors.error)),
+                  child: Text(
+                    _error!,
+                    style: AppText.captionMuted.copyWith(
+                      color: AppColors.error,
+                    ),
+                  ),
                 ),
               ),
             const SizedBox(height: 10),
@@ -112,10 +120,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       ),
                       const SizedBox(width: 6),
-                      Text(l.rememberMe,
-                          style: AppText.body.copyWith(
-                              color: AppColors.forestGreen,
-                              fontWeight: FontWeight.w600)),
+                      Text(
+                        l.rememberMe,
+                        style: AppText.body.copyWith(
+                          color: AppColors.forestGreen,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -123,13 +134,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 TextButton(
                   onPressed: () => context.push(AppRoutes.forgot),
                   style: TextButton.styleFrom(
-                      foregroundColor: AppColors.forestGreen,
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(0, 32)),
-                  child: Text(l.forgotPassword,
-                      style: AppText.body.copyWith(
-                          color: AppColors.forestGreen,
-                          fontWeight: FontWeight.w700)),
+                    foregroundColor: AppColors.forestGreen,
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(0, 32),
+                  ),
+                  child: Text(
+                    l.forgotPassword,
+                    style: AppText.body.copyWith(
+                      color: AppColors.forestGreen,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -139,7 +154,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       bottom: Column(
         children: [
           AppButton(
-              label: l.loginButton, onPressed: _submit, loading: _loading),
+            label: l.loginButton,
+            onPressed: _submit,
+            loading: _loading,
+          ),
           const SizedBox(height: 28),
           AuthSwitchLink(
             text: l.noAccount,

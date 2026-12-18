@@ -1,15 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:bartering_app/core/theme/app_colors.dart';
+import 'package:bartering_app/core/theme/app_text.dart';
+import 'package:bartering_app/features/widgets/app_button.dart';
+import 'package:bartering_app/features/widgets/avatar.dart';
+import 'package:bartering_app/features/widgets/page_header.dart';
+import 'package:bartering_app/features/widgets/product_card.dart';
+import 'package:bartering_app/features/widgets/states.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mubadel/features/widgets/app_button.dart';
-import 'package:mubadel/features/widgets/avatar.dart';
-import 'package:mubadel/features/widgets/page_header.dart';
-import 'package:mubadel/features/widgets/product_card.dart';
-import 'package:mubadel/features/widgets/states.dart';
+
 import '../../../core/constants/governorates.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/supabase/supabase_provider.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_text.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../offers/data/offer_providers.dart';
@@ -33,7 +34,8 @@ class ProductDetailsScreen extends ConsumerWidget {
             PageHeader(
               title: l.productDetailsTitle,
               subtitle: l.productDetailsSubtitle,
-              onBack: () => context.canPop() ? context.pop() : context.go(AppRoutes.home),
+              onBack: () =>
+                  context.canPop() ? context.pop() : context.go(AppRoutes.home),
             ),
             Expanded(
               child: AsyncView(
@@ -68,7 +70,9 @@ class _BodyState extends ConsumerState<_Body> {
   Future<void> _message() async {
     setState(() => _busy = true);
     try {
-      final id = await ref.read(productRepositoryProvider).startConversation(p.id);
+      final id = await ref
+          .read(productRepositoryProvider)
+          .startConversation(p.id);
       if (mounted) context.push(AppRoutes.chat(id));
     } catch (_) {
       if (mounted) _snack(context.l10n.errorGeneric);
@@ -86,12 +90,16 @@ class _BodyState extends ConsumerState<_Body> {
         content: Text(l.deleteConfirmBody, style: AppText.body),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l.cancel)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.cancel),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l.delete,
-                  style: const TextStyle(color: AppColors.error))),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              l.delete,
+              style: const TextStyle(color: AppColors.error),
+            ),
+          ),
         ],
       ),
     );
@@ -119,8 +127,9 @@ class _BodyState extends ConsumerState<_Body> {
     final lang = context.lang;
     final uid = ref.watch(currentUserIdProvider);
     final isOwner = uid == p.ownerId;
-    final favs = ref.watch(favoriteIdsProvider);
-    final pending = ref.watch(hasPendingOfferProvider(p.id)).valueOrNull ?? false;
+    final favs = ref.watch(favoriteIdsProvider).valueOrNull ?? const <String>{};
+    final pending =
+        ref.watch(hasPendingOfferProvider(p.id)).valueOrNull ?? false;
     final owner = p.owner;
     final priceText = p.listingType == ListingType.swap || p.price == null
         ? l.priceSwap
@@ -131,14 +140,30 @@ class _BodyState extends ConsumerState<_Body> {
         Expanded(
           child: ListView(
             padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: AppRadius.screenPadding),
+              horizontal: AppRadius.screenPadding,
+            ),
             children: [
               _Gallery(
                 images: p.images,
                 isFavorite: favs.contains(p.id),
-                onFavorite: isOwner
+                onFavorite: isOwner || uid == null
                     ? null
-                    : () => ref.read(favoriteIdsProvider.notifier).toggle(p.id),
+                    : () async {
+                        try {
+                          await ref
+                              .read(favoriteIdsProvider.notifier)
+                              .toggle(p.id);
+                        } catch (error, stackTrace) {
+                          debugPrint(
+                            'Unable to update favorite: $error\n$stackTrace',
+                          );
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(l.errorGeneric)),
+                            );
+                          }
+                        }
+                      },
               ),
               const SizedBox(height: 18),
               Text(p.title, style: AppText.pageTitle),
@@ -153,26 +178,36 @@ class _BodyState extends ConsumerState<_Body> {
                   color: AppColors.softMint,
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
-                child: Text(l.listing(p.listingType),
-                    style: AppText.caption.copyWith(
-                        color: AppColors.forestGreen, fontSize: 13)),
+                child: Text(
+                  l.listing(p.listingType),
+                  style: AppText.caption.copyWith(
+                    color: AppColors.forestGreen,
+                    fontSize: 13,
+                  ),
+                ),
               ),
               const SizedBox(height: 22),
               Text(l.productDetailsTitle, style: AppText.sectionTitle),
               const SizedBox(height: 6),
               if (p.description.isNotEmpty)
-                Text(p.description,
-                    style: AppText.bodyMuted.copyWith(
-                        color: AppColors.ink.withValues(alpha: 0.75),
-                        height: 1.6)),
+                Text(
+                  p.description,
+                  style: AppText.bodyMuted.copyWith(
+                    color: AppColors.ink.withValues(alpha: 0.75),
+                    height: 1.6,
+                  ),
+                ),
               const SizedBox(height: 10),
               _InfoRow(
-                  label: l.categoryLabel,
-                  value: p.category == null
-                      ? '-'
-                      : '${p.category!.icon} ${p.category!.name(lang)}'),
+                label: l.categoryLabel,
+                value: p.category == null
+                    ? '-'
+                    : '${p.category!.icon} ${p.category!.name(lang)}',
+              ),
               _InfoRow(
-                  label: l.conditionLabel, value: l.condition(p.condition)),
+                label: l.conditionLabel,
+                value: l.condition(p.condition),
+              ),
               const SizedBox(height: 14),
               const Divider(height: 1),
               const SizedBox(height: 18),
@@ -187,23 +222,26 @@ class _BodyState extends ConsumerState<_Body> {
                     child: Row(
                       children: [
                         Avatar(
-                            name: owner.fullName,
-                            url: owner.avatarUrl,
-                            size: 64),
+                          name: owner.fullName,
+                          url: owner.avatarUrl,
+                          size: 64,
+                        ),
                         const SizedBox(width: 14),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(owner.fullName,
-                                  style: AppText.cardTitle
-                                      .copyWith(fontSize: 17)),
+                              Text(
+                                owner.fullName,
+                                style: AppText.cardTitle.copyWith(fontSize: 17),
+                              ),
                               Text(
                                 [
                                   cityLabel(owner.city, lang),
                                   if (owner.createdAt != null)
                                     l.memberSince(
-                                        Fmt.year(owner.createdAt!, lang)),
+                                      Fmt.year(owner.createdAt!, lang),
+                                    ),
                                 ].where((e) => e.isNotEmpty).join(' · '),
                                 style: AppText.captionMuted,
                               ),
@@ -211,8 +249,9 @@ class _BodyState extends ConsumerState<_Body> {
                                 Text(
                                   '★ ${Fmt.rating(owner.ratingAvg, lang)} '
                                   '${l.ratingsCount(Fmt.number(owner.ratingCount, lang))}',
-                                  style: AppText.caption
-                                      .copyWith(color: AppColors.star),
+                                  style: AppText.caption.copyWith(
+                                    color: AppColors.star,
+                                  ),
                                 ),
                             ],
                           ),
@@ -256,14 +295,14 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
-        child: Row(
-          children: [
-            Text('$label: ', style: AppText.bodyMuted),
-            Expanded(child: Text(value, style: AppText.label)),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    child: Row(
+      children: [
+        Text('$label: ', style: AppText.bodyMuted),
+        Expanded(child: Text(value, style: AppText.label)),
+      ],
+    ),
+  );
 }
 
 class _ActionBar extends StatelessWidget {
@@ -293,72 +332,96 @@ class _ActionBar extends StatelessWidget {
 
     Widget buttons;
     if (isOwner) {
-      buttons = Row(children: [
-        Expanded(
+      buttons = Row(
+        children: [
+          Expanded(
             child: AppButton(
-                label: l.edit,
-                onPressed: onEdit,
-                variant: AppButtonVariant.outline,
-                icon: Icons.edit_outlined)),
-        const SizedBox(width: 10),
-        Expanded(
+              label: l.edit,
+              onPressed: onEdit,
+              variant: AppButtonVariant.outline,
+              icon: Icons.edit_outlined,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
             child: AppButton(
-                label: l.delete,
-                onPressed: busy ? null : onDelete,
-                variant: AppButtonVariant.danger,
-                icon: Icons.delete_outline)),
-      ]);
+              label: l.delete,
+              onPressed: busy ? null : onDelete,
+              variant: AppButtonVariant.danger,
+              icon: Icons.delete_outline,
+            ),
+          ),
+        ],
+      );
     } else if (pending) {
-      buttons = Row(children: [
-        Expanded(
+      buttons = Row(
+        children: [
+          Expanded(
             flex: 3,
             child: AppButton(
-                label: l.offerSent,
-                onPressed: null,
-                variant: AppButtonVariant.accent)),
-        const SizedBox(width: 10),
-        Expanded(
+              label: l.offerSent,
+              onPressed: null,
+              variant: AppButtonVariant.accent,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
             flex: 2,
             child: AppButton(
-                label: l.messageSeller,
-                onPressed: busy || !available ? null : onMessage,
-                variant: AppButtonVariant.outline,
-                fontSize: 14)),
-      ]);
+              label: l.messageSeller,
+              onPressed: busy || !available ? null : onMessage,
+              variant: AppButtonVariant.outline,
+              fontSize: 14,
+            ),
+          ),
+        ],
+      );
     } else {
-      buttons = Row(children: [
-        if (type.allowsSwap) ...[
-          Expanded(
+      buttons = Row(
+        children: [
+          if (type.allowsSwap) ...[
+            Expanded(
               flex: 5,
               child: AppButton(
-                  label: l.makeOffer,
-                  onPressed: available ? onSwap : null,
-                  variant: AppButtonVariant.accent,
-                  fontSize: 14)),
-          const SizedBox(width: 8),
-        ],
-        if (type.allowsSale) ...[
-          Expanded(
+                label: l.makeOffer,
+                onPressed: available ? onSwap : null,
+                variant: AppButtonVariant.accent,
+                fontSize: 14,
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
+          if (type.allowsSale) ...[
+            Expanded(
               flex: 4,
               child: AppButton(
-                  label: l.buy,
-                  onPressed: available ? onBuy : null,
-                  fontSize: 14)),
-          const SizedBox(width: 8),
-        ],
-        Expanded(
+                label: l.buy,
+                onPressed: available ? onBuy : null,
+                fontSize: 14,
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
+          Expanded(
             flex: 4,
             child: AppButton(
-                label: l.messageSeller,
-                onPressed: busy || !available ? null : onMessage,
-                variant: AppButtonVariant.outline,
-                fontSize: 14)),
-      ]);
+              label: l.messageSeller,
+              onPressed: busy || !available ? null : onMessage,
+              variant: AppButtonVariant.outline,
+              fontSize: 14,
+            ),
+          ),
+        ],
+      );
     }
 
     return Container(
       padding: const EdgeInsetsDirectional.fromSTEB(
-          AppRadius.screenPadding, 10, AppRadius.screenPadding, 12),
+        AppRadius.screenPadding,
+        10,
+        AppRadius.screenPadding,
+        12,
+      ),
       decoration: const BoxDecoration(
         color: AppColors.canvas,
         border: Border(top: BorderSide(color: AppColors.border)),
@@ -377,10 +440,14 @@ class _ActionBar extends StatelessWidget {
                   color: AppColors.warmPeach,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Text(l.productUnavailable,
-                    textAlign: TextAlign.center,
-                    style: AppText.caption
-                        .copyWith(color: AppColors.peachText, fontSize: 13)),
+                child: Text(
+                  l.productUnavailable,
+                  textAlign: TextAlign.center,
+                  style: AppText.caption.copyWith(
+                    color: AppColors.peachText,
+                    fontSize: 13,
+                  ),
+                ),
               ),
             buttons,
           ],
@@ -391,8 +458,11 @@ class _ActionBar extends StatelessWidget {
 }
 
 class _Gallery extends StatefulWidget {
-  const _Gallery(
-      {required this.images, required this.isFavorite, required this.onFavorite});
+  const _Gallery({
+    required this.images,
+    required this.isFavorite,
+    required this.onFavorite,
+  });
   final List<String> images;
   final bool isFavorite;
   final VoidCallback? onFavorite;
@@ -417,26 +487,33 @@ class _GalleryState extends State<_Gallery> {
           children: [
             if (imgs.isEmpty)
               const ColoredBox(
-                  color: Color(0xFFF0F5F2),
-                  child: Icon(Icons.image_outlined,
-                      size: 48, color: AppColors.textMuted))
+                color: Color(0xFFF0F5F2),
+                child: Icon(
+                  Icons.image_outlined,
+                  size: 48,
+                  color: AppColors.textMuted,
+                ),
+              )
             else
               PageView.builder(
                 itemCount: imgs.length,
                 onPageChanged: (i) => setState(() => _index = i),
                 itemBuilder: (_, i) => GestureDetector(
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                    fullscreenDialog: true,
-                    builder: (_) =>
-                        _FullScreenViewer(images: imgs, initial: i),
-                  )),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      fullscreenDialog: true,
+                      builder: (_) =>
+                          _FullScreenViewer(images: imgs, initial: i),
+                    ),
+                  ),
                   child: Image.network(
                     imgs[i],
                     fit: BoxFit.cover,
                     errorBuilder: (_, _, _) =>
                         const ColoredBox(color: Color(0xFFF0F5F2)),
-                    loadingBuilder: (_, child, progress) =>
-                        progress == null ? child : const ColoredBox(color: Color(0xFFF0F5F2)),
+                    loadingBuilder: (_, child, progress) => progress == null
+                        ? child
+                        : const ColoredBox(color: Color(0xFFF0F5F2)),
                   ),
                 ),
               ),
@@ -445,17 +522,20 @@ class _GalleryState extends State<_Gallery> {
                 top: 14,
                 start: 14,
                 child: FavoriteButton(
-                    isFavorite: widget.isFavorite,
-                    onTap: widget.onFavorite!,
-                    size: 44),
+                  isFavorite: widget.isFavorite,
+                  onTap: widget.onFavorite!,
+                  size: 44,
+                ),
               ),
             if (imgs.length > 1)
               PositionedDirectional(
                 bottom: 14,
                 end: 14,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 7,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -480,22 +560,24 @@ class _FullScreenViewer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Colors.black,
-        appBar: AppBar(
-          backgroundColor: Colors.black,
-          foregroundColor: Colors.white,
-        ),
-        body: PageView.builder(
-          controller: PageController(initialPage: initial),
-          itemCount: images.length,
-          itemBuilder: (_, i) => InteractiveViewer(
-            child: Center(
-              child: Image.network(
-                  images[i], fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
-              ),
-            ),
+    backgroundColor: Colors.black,
+    appBar: AppBar(
+      backgroundColor: Colors.black,
+      foregroundColor: Colors.white,
+    ),
+    body: PageView.builder(
+      controller: PageController(initialPage: initial),
+      itemCount: images.length,
+      itemBuilder: (_, i) => InteractiveViewer(
+        child: Center(
+          child: Image.network(
+            images[i],
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) =>
+                const SizedBox.shrink(),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
