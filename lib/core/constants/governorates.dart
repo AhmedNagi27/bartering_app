@@ -3,7 +3,7 @@ class Governorate {
   const Governorate(this.ar, this.en);
   final String ar;
   final String en;
-  String name(String lang) => lang == 'ar' ? ar : en;
+  String get name => en;
 }
 
 const governorates = <Governorate>[
@@ -36,10 +36,9 @@ const governorates = <Governorate>[
   Governorate('مطروح', 'Matrouh'),
 ];
 
-/// Display name for a stored (Arabic) city value.
-String cityLabel(String? stored, String lang) {
+/// Display name for a stored city value.
+String cityLabel(String? stored) {
   if (stored == null || stored.isEmpty) return '';
-  if (lang == 'ar') return stored;
   for (final g in governorates) {
     if (g.ar == stored) return g.en;
   }

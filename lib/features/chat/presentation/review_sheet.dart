@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mubadel/features/widgets/app_button.dart';
-import 'package:mubadel/features/widgets/app_text_field.dart';
-import 'package:mubadel/features/widgets/rating_stars.dart';
+import 'package:bartering_app/features/widgets/app_button.dart';
+import 'package:bartering_app/features/widgets/app_text_field.dart';
+import 'package:bartering_app/features/widgets/rating_stars.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';

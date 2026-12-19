@@ -96,7 +96,6 @@ class AppStrings {
   String get confirmPassword => 'Confirm password';
   String get savePassword => 'Save password';
   String get backToLogin => 'Back to login';
-  String get splashLanguage => 'English';
 
   String get searchHint => 'What are you looking for today?';
   String get bannerText =>
@@ -275,9 +274,6 @@ class AppStrings {
   String get settingsSubtitle => 'Manage your account and preferences';
   String get editProfileTitle => 'Edit profile';
   String get changePhoto => 'Change photo';
-  String get languageLabel => 'Language';
-  String get langArabic => 'Arabic';
-  String get langEnglish => 'English';
   String get logout => 'Log out';
   String get logoutConfirm => 'Are you sure you want to log out?';
   String get profileSaved => 'Changes saved';

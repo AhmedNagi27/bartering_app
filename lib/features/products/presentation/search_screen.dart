@@ -1,8 +1,8 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mubadel/features/widgets/page_header.dart';
-import 'package:mubadel/features/widgets/states.dart';
+import 'package:bartering_app/features/widgets/page_header.dart';
+import 'package:bartering_app/features/widgets/states.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
@@ -42,7 +42,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final lang = context.lang;
     final results = ref.watch(searchResultsProvider(_query));
     final notifier = ref.read(searchResultsProvider(_query).notifier);
     final cats = ref.watch(categoriesProvider).valueOrNull ?? const [];
@@ -109,12 +108,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     horizontal: AppRadius.screenPadding),
                 children: [
                   _FilterPill(
-                    label: selectedCat?.name(lang) ?? l.filterCategory,
+                    label: selectedCat?.name ?? l.filterCategory,
                     active: selectedCat != null,
                     onTap: () async {
                       final r = await _pick<int?>(context, l.filterCategory, [
                         (null, l.filterAll),
-                        for (final c in cats) (c.id, '${c.icon}  ${c.name(lang)}'),
+                        for (final c in cats) (c.id, '${c.icon}  ${c.name}'),
                       ], _query.categoryId);
                       if (r != null) {
                         setState(() => _query =

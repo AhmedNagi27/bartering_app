@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
@@ -20,7 +20,8 @@ ThemeData buildAppTheme() {
     dividerColor: AppColors.border,
   );
   return base.copyWith(
-    textTheme: GoogleFonts.cairoTextTheme(base.textTheme)
+    textTheme: base.textTheme
+        .apply(fontFamily: GoogleFonts.cairo().fontFamily)
         .apply(bodyColor: AppColors.ink, displayColor: AppColors.ink),
     appBarTheme: const AppBarTheme(
       backgroundColor: AppColors.canvas,
@@ -44,8 +45,9 @@ ThemeData buildAppTheme() {
       backgroundColor: AppColors.ink,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
-    progressIndicatorTheme:
-        const ProgressIndicatorThemeData(color: AppColors.forestGreen),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(
+      color: AppColors.forestGreen,
+    ),
     checkboxTheme: CheckboxThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       side: const BorderSide(color: AppColors.forestGreen, width: 1.5),

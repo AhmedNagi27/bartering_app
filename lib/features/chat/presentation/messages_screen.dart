@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:mubadel/features/widgets/page_header.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:bartering_app/features/widgets/page_header.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/constants/app_strings.dart';

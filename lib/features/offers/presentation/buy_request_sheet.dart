@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:bartering_app/core/theme/app_colors.dart';
+import 'package:bartering_app/core/theme/app_text.dart';
+import 'package:bartering_app/features/widgets/app_button.dart';
+import 'package:bartering_app/features/widgets/app_text_field.dart';
+import 'package:bartering_app/features/widgets/product_card.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mubadel/features/widgets/app_button.dart';
-import 'package:mubadel/features/widgets/app_text_field.dart';
-import 'package:mubadel/features/widgets/product_card.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_text.dart';
+
 import '../../../core/utils/formatters.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../products/data/product_models.dart';
@@ -66,7 +67,11 @@ class _BuySheetState extends ConsumerState<_BuySheet> {
     final p = widget.product;
     return Padding(
       padding: EdgeInsets.fromLTRB(
-          20, 0, 20, MediaQuery.viewInsetsOf(context).bottom + 20),
+        20,
+        0,
+        20,
+        MediaQuery.viewInsetsOf(context).bottom + 20,
+      ),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -77,20 +82,25 @@ class _BuySheetState extends ConsumerState<_BuySheet> {
             Row(
               children: [
                 SizedBox(
-                    width: 72,
-                    child: ProductImage(url: p.cover, radius: 14)),
+                  width: 72,
+                  child: ProductImage(url: p.cover, radius: 14),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(p.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.cardTitle),
+                      Text(
+                        p.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.cardTitle,
+                      ),
                       const SizedBox(height: 4),
-                      Text(Fmt.price(p.price ?? 0, context.lang),
-                          style: AppText.price),
+                      Text(
+                        Fmt.price(p.price ?? 0, context.lang),
+                        style: AppText.price,
+                      ),
                     ],
                   ),
                 ),
@@ -105,12 +115,15 @@ class _BuySheetState extends ConsumerState<_BuySheet> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.payments_outlined,
-                      color: AppColors.forestGreen),
+                  const Icon(
+                    Icons.payments_outlined,
+                    color: AppColors.forestGreen,
+                  ),
                   const SizedBox(width: 10),
-                  Text(l.cashOnDelivery,
-                      style: AppText.label
-                          .copyWith(color: AppColors.forestGreen)),
+                  Text(
+                    l.cashOnDelivery,
+                    style: AppText.label.copyWith(color: AppColors.forestGreen),
+                  ),
                 ],
               ),
             ),
@@ -125,7 +138,10 @@ class _BuySheetState extends ConsumerState<_BuySheet> {
             ),
             const SizedBox(height: 18),
             AppButton(
-                label: l.sendBuyRequest, onPressed: _send, loading: _loading),
+              label: l.sendBuyRequest,
+              onPressed: _send,
+              loading: _loading,
+            ),
           ],
         ),
       ),

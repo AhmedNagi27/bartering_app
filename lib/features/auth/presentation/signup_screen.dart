@@ -1,10 +1,9 @@
-// Sign-up screen.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mubadel/features/widgets/app_button.dart';
-import 'package:mubadel/features/widgets/app_dropdown_field.dart';
-import 'package:mubadel/features/widgets/app_text_field.dart';
+import 'package:bartering_app/features/widgets/app_button.dart';
+import 'package:bartering_app/features/widgets/app_dropdown_field.dart';
+import 'package:bartering_app/features/widgets/app_text_field.dart';
 
 import '../../../core/constants/governorates.dart';
 import '../../../core/router/app_router.dart';
@@ -67,7 +66,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final lang = context.lang;
     const gap = SizedBox(height: 16);
     return AuthScaffold(
       title: l.signupTitle,
@@ -127,7 +125,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               value: _city,
               items: [
                 for (final g in governorates)
-                  DropdownMenuItem(value: g.ar, child: Text(g.name(lang))),
+                  DropdownMenuItem(value: g.ar, child: Text(g.name)),
               ],
               onChanged: (v) => setState(() => _city = v),
               validator: (v) => v == null ? l.errRequired : null,
@@ -161,7 +159,10 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       bottom: Column(
         children: [
           AppButton(
-              label: l.createAccount, onPressed: _submit, loading: _loading),
+            label: l.createAccount,
+            onPressed: _submit,
+            loading: _loading,
+          ),
           const SizedBox(height: 24),
           AuthSwitchLink(
             text: l.haveAccount,

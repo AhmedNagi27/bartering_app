@@ -51,7 +51,7 @@ class Category {
   final String icon;
   final String color; // '#RRGGBB'
 
-  String name(String lang) => lang == 'ar' ? nameAr : nameEn;
+  String get name => nameEn;
 
   factory Category.fromJson(Map<String, dynamic> j) => Category(
         id: j['id'] as int,
