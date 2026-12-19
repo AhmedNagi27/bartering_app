@@ -149,7 +149,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          cityLabel(p.city, lang),
+                          cityLabel(p.city),
                           style: AppText.bodyMuted.copyWith(fontSize: 15),
                         ),
                         const SizedBox(width: 4),

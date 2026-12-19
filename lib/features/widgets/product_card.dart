@@ -135,7 +135,7 @@ class ProductCard extends StatelessWidget {
                               const Icon(Icons.location_on,
                                   size: 13, color: AppColors.error),
                               const SizedBox(width: 2),
-                              Text(cityLabel(p.city, context.lang),
+                              Text(cityLabel(p.city),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: AppText.captionMuted),

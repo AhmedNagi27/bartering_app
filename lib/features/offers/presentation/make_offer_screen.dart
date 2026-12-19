@@ -174,7 +174,7 @@ class _TargetCard extends StatelessWidget {
     final l = context.l10n;
     final lang = context.lang;
     final p = product;
-    final city = cityLabel(p.owner?.city, lang);
+    final city = cityLabel(p.owner?.city);
     final by = p.owner == null
         ? ''
         : city.isEmpty

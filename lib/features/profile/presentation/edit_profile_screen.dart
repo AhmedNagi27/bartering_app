@@ -128,7 +128,6 @@ class _FormState extends ConsumerState<_Form> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final lang = context.lang;
     return Form(
       key: _form,
       child: ListView(
@@ -188,7 +187,7 @@ class _FormState extends ConsumerState<_Form> {
             value: _city,
             items: [
               for (final g in governorates)
-                DropdownMenuItem(value: g.ar, child: Text(g.name(lang))),
+                DropdownMenuItem(value: g.ar, child: Text(g.name)),
             ],
             onChanged: (v) => setState(() => _city = v),
             validator: (v) => v == null ? l.errRequired : null,

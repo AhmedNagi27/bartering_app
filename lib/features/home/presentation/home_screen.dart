@@ -204,7 +204,7 @@ class CategoryTile extends StatelessWidget {
                     style: const TextStyle(fontSize: 24)),
               ),
               const SizedBox(height: 8),
-              Text(category.name(context.lang),
+              Text(category.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.caption.copyWith(fontSize: 13)),

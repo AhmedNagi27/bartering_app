@@ -169,7 +169,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               children: [
                 _Header(
                   name: peer?.fullName ?? '',
-                  city: cityLabel(peer?.city, context.lang),
+                  city: cityLabel(peer?.city),
                   avatarUrl: peer?.avatarUrl,
                   showCall: dealOpen,
                   onCall: _call,

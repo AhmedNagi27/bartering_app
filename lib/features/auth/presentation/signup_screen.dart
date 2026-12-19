@@ -66,7 +66,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final lang = context.lang;
     const gap = SizedBox(height: 16);
     return AuthScaffold(
       title: l.signupTitle,
@@ -126,7 +125,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               value: _city,
               items: [
                 for (final g in governorates)
-                  DropdownMenuItem(value: g.ar, child: Text(g.name(lang))),
+                  DropdownMenuItem(value: g.ar, child: Text(g.name)),
               ],
               onChanged: (v) => setState(() => _city = v),
               validator: (v) => v == null ? l.errRequired : null,

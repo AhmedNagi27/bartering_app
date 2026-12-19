@@ -202,7 +202,7 @@ class _BodyState extends ConsumerState<_Body> {
                 label: l.categoryLabel,
                 value: p.category == null
                     ? '-'
-                    : '${p.category!.icon} ${p.category!.name(lang)}',
+                    : '${p.category!.icon} ${p.category!.name}',
               ),
               _InfoRow(
                 label: l.conditionLabel,
@@ -237,7 +237,7 @@ class _BodyState extends ConsumerState<_Body> {
                               ),
                               Text(
                                 [
-                                  cityLabel(owner.city, lang),
+                                  cityLabel(owner.city),
                                   if (owner.createdAt != null)
                                     l.memberSince(
                                       Fmt.year(owner.createdAt!, lang),

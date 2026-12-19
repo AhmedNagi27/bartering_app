@@ -258,7 +258,6 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final lang = context.lang;
     final cats =
         ref.watch(categoriesProvider).valueOrNull ?? const <Category>[];
 
@@ -355,7 +354,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                     for (final c in cats)
                       DropdownMenuItem(
                         value: c.id,
-                        child: Text('${c.icon}  ${c.name(lang)}'),
+                        child: Text('${c.icon}  ${c.name}'),
                       ),
                   ],
                   onChanged: (v) => setState(() => _categoryId = v),
